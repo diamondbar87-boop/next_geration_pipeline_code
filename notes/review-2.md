@@ -38,3 +38,23 @@
 ## 수정 중 있었던 일 (메인 대화 기록)
 
 - 작업 2 직후 회귀 P1이 실패했다(일반 등급 2,995원이 2,990원으로 표시). `member_price`가 할인율 0%에도 10원 미만 버림을 적용했기 때문이다. 수정 파일 안에서 한 번 고쳤다(`member.py`의 `if not rate: return price`). 테스트는 고치지 않았다.
+
+---
+
+# 두 번째 리뷰 — code-review (Matt Pocock) · baseline-2 ~ fixed-2
+
+결론: **필수 수정 없음.** Standards 필수 0건 · 참고 3건, Spec 필수 0건 · 참고 2건. 이슈 트래커 · 용어집 · 설계 결정 기록은 없어 건너뛰고, 명세는 `docs/request-2.md` · `docs/rules-2.md` · `harness/CONTRACT-2.md`, 규칙은 CLAUDE.md로 봤다. 리뷰어가 `check.py 2`를 직접 돌려 회귀 5/5 · 재현 3/3 · ID 검사 3/3을 확인했다.
+
+| 구분 | 내용 | 확인 |
+|---|---|---|
+| Spec | P1 · P2 · P3 · P4 · 설정 한 줄로 다섯 화면(G1 5/5, G2 설정 참조 1곳 · 하드코딩 0곳) | 충족. 장바구니의 `ROUND_HALF_UP`이 사라지고 네 화면이 `member_price` 한 함수를 쓴다 |
+| Standards | 제약 2 · 3 · 4, 고치면 안 되는 파일 | 위반 없음 |
+| 참고 1 | `discount_rate`는 설정 한 줄을 감싼 함수(possible Middle Man) | 설정 참조를 1곳으로 모으는 구실이다(G2 요구) |
+| 참고 2 | 뷰 · 컨텍스트 프로세서가 templatetags를 import(possible 계층 어색함) | 방안 B가 인정한 구조, 순환 없음 |
+| 참고 3 | `tier != "basic"` 중복(수정 전부터) | 이번 diff가 만든 것이 아님 |
+| 참고 4 | `if not rate`는 할인율 0인 모든 등급에 정가 | 현재 규칙(P1)과 일치 |
+| 참고 5 | 모르는 등급이면 `MEMBER_DISCOUNT_RATES[tier]` KeyError(수정 전부터, 추측) | 세션에는 `TIERS` 값만 저장된다(`shop_views.py` `set_tier`) |
+
+## 참고 반영 판단 (메인 대화)
+
+모두 반영하지 않는다. 참고 1 · 2는 4개 파일 범위와 [범위] 승인 안에서 의도한 구조이고, 참고 3은 범위 밖(수정 전부터 있던 코드)이며, 참고 4 · 5는 현재 규칙과 입력 경로에서 문제가 되지 않는다. 필수 수정이 없어 수정 스킬을 다시 부르지 않았다.
